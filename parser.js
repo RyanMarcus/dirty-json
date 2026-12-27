@@ -87,6 +87,9 @@ function parse(text, dupKeys) {
     };
 
     lexer.lexString(text, emit);
+    if (tokens.length === 0) {
+        throw new SyntaxError("Expected a JSON value");
+    }
 
     // ensure that if we started with a LB or LCB, we end with a
     // RB or RCB.

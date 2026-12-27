@@ -54,6 +54,29 @@ function jeq(obj1, obj2) {
 }
 
 describe("parser", function () {
+    describe("empty and scalar inputs", function () {
+        it("does not warn for already parsed JSON primitives", function () {
+            const warn = console.warn;
+            const warnings = [];
+            try {
+                console.warn = message => warnings.push(message);
+                for (const value of [null, true, false, 0, 3.5]) {
+                    assert.strictEqual(dJSON.parse(value), value);
+                }
+            } finally {
+                console.warn = warn;
+            }
+            assert.deepStrictEqual(warnings, []);
+        });
+
+        it("reports missing JSON without rejecting a quoted empty string", function () {
+            assert.throws(() => dJSON.parse(undefined), /Expected JSON input/);
+            assert.throws(() => dJSON.parse(""), SyntaxError);
+            assert.throws(() => dJSON.parse(" \n\t "), SyntaxError);
+            assert.strictEqual(dJSON.parse('""'), "");
+        });
+    });
+
     describe("parse() on valid JSON", function (done) {
 	it('should handle an empty object', function (done) {
 	    compareResults("{}", done);
