@@ -24,6 +24,15 @@ let parser = require('./parser');
 
 module.exports.parse = parse;
 function parse(text, config) {
+    if (text === undefined) {
+        throw new TypeError("Expected JSON input");
+    }
+
+    // These JSON primitives need no tokenization or fallback.
+    if (text === null || typeof text === "boolean" || Number.isFinite(text)) {
+        return text;
+    }
+
     let fallback = true;
     let duplicateKeys = false;
 
